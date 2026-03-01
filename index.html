@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TalentHub — Conecta. Crea. Celebra.</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --talent: #FF3366;
+  --recursos: #00A884;
+  --venues: #7B5EA7;
+  --anuncios: #FF8C00;
+  --dark: #FFFFFF;
+  --dark2: #F5F5F5;
+  --dark3: #F0F0F0;
+  --text: #111111;
+  --muted: #777777;
+  --radius: 20px;
+}
+
+html, body {
+  height: 100%;
+  background: #ffffff;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  overflow: hidden;
+}
+
+.phone-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: #ffffff;
+  padding: 20px;
+}
+
+.phone {
+  width: 390px;
+  height: 844px;
+  background: #ffffff;
+  border-radius: 50px;
+  border: 2px solid #dddddd;
+  overflow: hidden;
+  position: relative;
+  box-shadow: 0 20px 80px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.9);
+}
+
+.notch {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 30px; background: #e8e8e8;
+  border-radius: 0 0 20px 20px; z-index: 100;
+}
+
+.screens { width: 100%; height: 100%; overflow: hidden; position: relative; }
+
+.screen {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
+  overflow-y: auto; overflow-x: hidden;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.4s ease;
+  scrollbar-width: none;
+}
+.screen::-webkit-scrollbar { display: none; }
+.screen.active { opacity: 1; pointer-events: all; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 88px;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid #e8e8e8;
+  display: flex; align-items: flex-start; padding-top: 12px;
+  z-index: 99;
+}
+
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  cursor: pointer; transition: all 0.2s; padding: 4px;
+  border: none; background: none;
+}
+.nav-icon { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-size: 20px; transition: transform 0.2s; }
+.nav-label { font-size: 10px; font-family: 'DM Sans', sans-serif; font-weight: 500; color: var(--muted); transition: color 0.2s; letter-spacing: 0.3px; }
+.nav-item.active .nav-label { color: var(--text); }
+.nav-item.active .nav-icon { transform: scale(1.15); }
+.nav-item[data-section="talent"].active .nav-label  { color: var(--talent); }
+.nav-item[data-section="recursos"].active .nav-label { color: var(--recursos); }
+.nav-item[data-section="venues"].active .nav-label   { color: var(--venues); }
+.nav-item[data-section="anuncios"].active .nav-label { color: var(--anuncios); }
+
+/* STATUS BAR */
+.status-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 40px 24px 8px; font-size: 12px; font-weight: 600; color: var(--text);
+  position: sticky; top: 0; z-index: 10;
+}
+
+/* SHARED */
+.search-bar {
+  display: flex; align-items: center; background: #F5F5F5;
+  border: 1px solid #E0E0E0; border-radius: 14px;
+  padding: 12px 16px; gap: 10px; margin-bottom: 16px;
+}
+.search-bar input { flex: 1; background: none; border: none; outline: none; color: #111; font-family: 'DM Sans', sans-serif; font-size: 14px; }
+.search-bar input::placeholder { color: #aaa; }
+
+.pills-row {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding-bottom: 8px; margin: 0 -24px; padding-left: 24px; padding-right: 24px;
+}
+.pills-row::-webkit-scrollbar { display: none; }
+
+.cat-pill {
+  white-space: nowrap; padding: 8px 16px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: 1px solid rgba(0,201,167,0.3); color: var(--recursos); background: rgba(0,201,167,0.08);
+  transition: all 0.2s; flex-shrink: 0;
+}
+.cat-pill.selected { background: var(--recursos); color: #000; border-color: var(--recursos); }
+
+.section-title { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.screen-title  { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 800; }
+.see-all { font-size: 13px; color: var(--muted); cursor: pointer; }
+
+.screen-header-row { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px 0; }
+
+.geo-bar { display: flex; align-items: center; gap: 8px; padding: 10px 24px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.geo-bar strong { color: var(--text); }
+.geo-dot { width: 8px; height: 8px; background: var(--recursos); border-radius: 50%; box-shadow: 0 0 8px var(--recursos); animation: pulse 2s infinite; flex-shrink: 0; }
+
+@keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.8; transform: scale(0.97); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+/* ===== STOCK IMAGE COMPONENT ===== */
+.stock-img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  position: absolute; top: 0; left: 0;
+  transition: opacity 0.3s;
+}
+
+.img-wrap {
+  position: relative; overflow: hidden;
+  background: var(--dark3);
+}
+
+/* fallback emoji shown when image fails */
+.img-fallback {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 42px; opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.img-fallback.show { opacity: 1; }
+.stock-img.loaded { opacity: 1; }
+.stock-img.hidden { opacity: 0; }
+
+/* ===== TALENT SCREEN ===== */
+#screen-talent { background: #ffffff; }
+
+.talent-search-header {
+  padding: 44px 24px 14px;
+  background: linear-gradient(to bottom, rgba(255,51,102,0.06), transparent);
+}
+.talent-search-header .top-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.talent-search-header .top-row h1 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; }
+.talent-search-header .top-row span { font-size: 13px; color: var(--muted); cursor: pointer; }
+
+.talent-cover {
+  width: 100%; height: 240px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #FF3366 0%, #FF6B9D 40%, #c0065a 100%);
+}
+.talent-cover::before {
+  content: ''; position: absolute; inset: 0; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.talent-cover-img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset:0; opacity: 0; transition: opacity 0.4s; }
+.talent-cover-img.loaded { opacity: 0.55; }
+
+.live-badge { position: absolute; top: 16px; right: 16px; z-index: 2; background: #FF3366; color: white; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 1px; animation: pulse 2s infinite; }
+
+.talent-avatar-wrap { position: absolute; bottom: -50px; left: 24px; z-index: 3; }
+.talent-avatar { width: 100px; height: 100px; border-radius: 50%; border: 4px solid #ffffff; overflow: hidden; position: relative; background: linear-gradient(135deg, #FF3366, #FF8C69); display: flex; align-items: center; justify-content: center; }
+.talent-avatar img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; }
+.talent-avatar img.loaded { opacity: 1; }
+.talent-avatar .av-fallback { font-size: 40px; display: none; }
+.talent-avatar .av-fallback.show { display: flex; }
+
+.talent-hero { position: relative; }
+.talent-info { padding: 60px 24px 24px; }
+.talent-name { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; line-height: 1.1; margin-bottom: 4px; }
+.verified { color: var(--talent); font-size: 14px; }
+.talent-type { color: var(--talent); font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+.talent-location { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; margin-bottom: 16px; flex-wrap: wrap; }
+
+.talent-stats { display: flex; gap: 24px; margin-bottom: 20px; }
+.stat { text-align: center; }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+.stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.talent-bio { font-size: 14px; line-height: 1.6; color: #555; margin-bottom: 20px; }
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.tag { background: rgba(255,51,102,0.12); border: 1px solid rgba(255,51,102,0.25); color: var(--talent); padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+
+.social-row { display: flex; gap: 12px; margin-bottom: 24px; }
+.social-btn { flex: 1; padding: 12px; border-radius: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: transform 0.2s, opacity 0.2s; }
+.social-btn:active { transform: scale(0.95); opacity: 0.8; }
+.social-ig { background: linear-gradient(135deg, #E1306C, #C13584, #833AB4); color: white; }
+.social-yt { background: #FF0000; color: white; }
+.social-tk { background: #000; border: 1px solid #333; color: white; }
+
+.reviews-scroll { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; margin: 0 -24px; padding-left: 24px; padding-right: 24px; }
+.reviews-scroll::-webkit-scrollbar { display: none; }
+
+.review-card { min-width: 220px; background: #F8F8F8; border-radius: 16px; padding: 16px; border: 1px solid #EBEBEB; flex-shrink: 0; }
+.review-stars { color: #FFD700; font-size: 13px; margin-bottom: 8px; }
+.review-text { font-size: 13px; color: #444; line-height: 1.5; margin-bottom: 10px; }
+.review-author { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+.package-card { background: #F8F8F8; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid #EBEBEB; display: flex; align-items: center; justify-content: space-between; }
+.pkg-info h4 { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.pkg-info p { font-size: 12px; color: var(--muted); }
+.pkg-price { text-align: right; }
+.pkg-price .amount { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; color: var(--talent); }
+.pkg-price .unit { font-size: 11px; color: var(--muted); display: block; }
+
+.book-btn { width: 100%; padding: 18px; background: var(--talent); color: white; border: none; border-radius: 16px; font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 20px; transition: opacity 0.2s; }
+.book-btn:active { opacity: 0.85; }
+
+/* ===== RECURSOS SCREEN ===== */
+#screen-recursos { background: #ffffff; }
+
+.recursos-header { padding: 44px 24px 0; background: linear-gradient(to bottom, rgba(0,168,132,0.05), transparent); }
+
+.recursos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px 24px 110px; }
+
+.recurso-card { background: #F8F8F8; border-radius: 16px; overflow: hidden; border: 1px solid #EBEBEB; transition: transform 0.2s; }
+.recurso-card:active { transform: scale(0.97); }
+
+.recurso-img-wrap { width: 100%; height: 110px; position: relative; display: flex; align-items: center; justify-content: center; }
+.recurso-img-wrap.audio  { background: linear-gradient(135deg, #0D1F1A, #00C9A7 200%); }
+.recurso-img-wrap.lights { background: linear-gradient(135deg, #1a1a0D, #FFD700 200%); }
+.recurso-img-wrap.video  { background: linear-gradient(135deg, #0D0D1F, #7B5EA7 200%); }
+.recurso-img-wrap.stage  { background: linear-gradient(135deg, #1F0D0D, #FF3366 200%); }
+.recurso-img-wrap.mic    { background: linear-gradient(135deg, #0d1f1a, #005c50); }
+.recurso-img-wrap.stream { background: linear-gradient(135deg, #1a1500, #c9a000); }
+
+.recurso-img-wrap img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; border-radius: 0; }
+.recurso-img-wrap img.loaded { opacity: 0.75; }
+.recurso-icon { font-size: 38px; position: relative; z-index: 1; display: none; }
+.recurso-icon.show { display: flex; }
+
+.recurso-badge { position: absolute; top: 8px; right: 8px; z-index: 2; background: var(--recursos); color: #000; font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 10px; }
+.recurso-body { padding: 12px; }
+.recurso-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
+.recurso-specs { font-size: 11px; color: var(--muted); margin-bottom: 8px; }
+.recurso-price { font-size: 15px; font-weight: 700; color: var(--recursos); font-family: 'Syne', sans-serif; }
+.recurso-price span { font-size: 11px; color: var(--muted); font-weight: 400; }
+.recurso-rating { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ===== VENUES SCREEN ===== */
+#screen-venues { background: #ffffff; }
+.venues-header { padding: 44px 24px 0; }
+
+.map-preview { margin: 16px 24px; height: 160px; background: linear-gradient(135deg, #f0ecf8 0%, #e8e0f5 50%, #f0ecf8 100%); border-radius: 20px; border: 1px solid rgba(123,94,167,0.25); display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.map-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(123,94,167,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(123,94,167,0.2) 1px, transparent 1px); background-size: 30px 30px; }
+.map-dot { position: absolute; width: 14px; height: 14px; border-radius: 50%; border: 2px solid white; animation: bounce 2s ease-in-out infinite; }
+.map-dot-1 { background: var(--venues);   top:40%; left:30%; animation-delay:0s; }
+.map-dot-2 { background: var(--talent);   top:30%; left:55%; animation-delay:0.4s; }
+.map-dot-3 { background: var(--recursos); top:55%; left:70%; animation-delay:0.8s; }
+.map-dot-4 { background: var(--anuncios); top:60%; left:40%; animation-delay:1.2s; }
+.map-label { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; color: rgba(90,60,150,0.6); z-index: 2; }
+
+.filters-scroll { display: flex; gap: 8px; padding: 0 24px 8px; overflow-x: auto; scrollbar-width: none; }
+.filters-scroll::-webkit-scrollbar { display: none; }
+.filter-chip { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 12px; background: #F5F5F5; border: 1px solid #E5E5E5; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; flex-shrink: 0; color: #333; }
+
+.venues-list { padding: 4px 24px 110px; }
+
+.venue-card { background: #F8F8F8; border-radius: 20px; overflow: hidden; margin-bottom: 16px; border: 1px solid #EBEBEB; transition: transform 0.2s; }
+.venue-card:active { transform: scale(0.98); }
+
+.venue-img-wrap { width: 100%; height: 180px; position: relative; overflow: hidden; }
+.venue-img-wrap.v1 { background: linear-gradient(135deg, #1a1228 0%, #5a3d8a 50%, #7B5EA7 100%); }
+.venue-img-wrap.v2 { background: linear-gradient(135deg, #0f1f2e 0%, #1e5f8a 50%, #2196F3 100%); }
+.venue-img-wrap.v3 { background: linear-gradient(135deg, #1a1212 0%, #8a2020 50%, #E91E63 100%); }
+
+.venue-img-wrap img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; }
+.venue-img-wrap img.loaded { opacity: 0.7; }
+.venue-emoji { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-60%); font-size: 70px; opacity: 0.28; pointer-events: none; }
+.venue-bottom { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; align-items: flex-end; justify-content: space-between; }
+.venue-top-badge { position: absolute; top: 12px; left: 12px; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); padding: 4px 10px; border-radius: 10px; font-size: 11px; font-weight: 600; color: white; }
+.venue-fav { position: absolute; top: 12px; right: 12px; background: rgba(0,0,0,0.5); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; border: none; }
+.venue-price-overlay { background: rgba(0,0,0,0.75); backdrop-filter: blur(10px); padding: 6px 12px; border-radius: 12px; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 800; position: absolute; bottom: 12px; left: 12px; }
+
+.venue-body { padding: 16px; }
+.venue-name { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.venue-meta { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); margin-bottom: 12px; flex-wrap: wrap; }
+.venue-features { display: flex; gap: 8px; flex-wrap: wrap; }
+.venue-feat { background: rgba(123,94,167,0.1); border: 1px solid rgba(123,94,167,0.2); color: var(--venues); padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 500; }
+
+/* ===== ANUNCIOS SCREEN ===== */
+#screen-anuncios { background: #ffffff; }
+.anuncios-header { padding: 44px 24px 0; }
+
+.anuncios-hero { margin: 16px 24px; background: linear-gradient(135deg, #FF8C00, #FF5722); border-radius: 20px; padding: 20px; position: relative; overflow: hidden; }
+.anuncios-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.4s; }
+.anuncios-hero-img.loaded { opacity: 0.2; }
+.anuncios-hero::before { content: '📢'; position: absolute; right: -10px; top: -10px; font-size: 100px; opacity: 0.15; pointer-events: none; }
+.anuncios-hero h2 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-bottom: 6px; position: relative; z-index: 1; }
+.anuncios-hero p { font-size: 13px; opacity: 0.85; position: relative; z-index: 1; }
+.anuncios-hero .start-btn { margin-top: 14px; display: inline-flex; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.3); color: white; padding: 10px 20px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; position: relative; z-index: 1; }
+
+.ad-types { padding: 0 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.ad-type-card { background: #F8F8F8; border-radius: 16px; padding: 16px; border: 1px solid #EBEBEB; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+.ad-type-card:active { transform: scale(0.97); }
+.ad-type-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; }
+.ad-card-billboard::before { background: var(--anuncios); }
+.ad-card-digital::before   { background: var(--recursos); }
+.ad-card-print::before     { background: var(--venues); }
+.ad-card-audio::before     { background: var(--talent); }
+
+.ad-type-img-wrap { width: 100%; height: 70px; border-radius: 10px; overflow: hidden; margin-bottom: 10px; position: relative; display: flex; align-items: center; justify-content: center; }
+.ad-type-img-wrap.billboard { background: linear-gradient(135deg, #1a1200, #FF8C00 150%); }
+.ad-type-img-wrap.digital   { background: linear-gradient(135deg, #001a10, #00C9A7 150%); }
+.ad-type-img-wrap.print     { background: linear-gradient(135deg, #0e0a1a, #7B5EA7 150%); }
+.ad-type-img-wrap.radio     { background: linear-gradient(135deg, #1a0511, #FF3366 150%); }
+.ad-type-img-wrap img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; }
+.ad-type-img-wrap img.loaded { opacity: 0.65; }
+.ad-type-icon-fallback { font-size: 26px; position: relative; z-index: 1; display: none; }
+.ad-type-icon-fallback.show { display: flex; }
+
+.ad-type-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.ad-type-count { font-size: 11px; color: var(--muted); }
+.ad-type-price { font-size: 13px; font-weight: 700; margin-top: 8px; }
+.ad-card-billboard .ad-type-price { color: var(--anuncios); }
+.ad-card-digital .ad-type-price   { color: var(--recursos); }
+.ad-card-print .ad-type-price     { color: var(--venues); }
+.ad-card-audio .ad-type-price     { color: var(--talent); }
+
+.featured-ads { padding: 0 24px; margin-bottom: 110px; }
+.featured-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.featured-header h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+
+.ad-card { background: #F8F8F8; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid #EBEBEB; display: flex; gap: 14px; align-items: center; }
+.ad-thumb { width: 80px; height: 70px; border-radius: 12px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ad-thumb.t1 { background: linear-gradient(135deg, #1a1200, #FF8C00); }
+.ad-thumb.t2 { background: linear-gradient(135deg, #0D001A, #7B5EA7); }
+.ad-thumb.t3 { background: linear-gradient(135deg, #001A0D, #00C9A7); }
+.ad-thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; }
+.ad-thumb img.loaded { opacity: 0.8; }
+.ad-thumb-icon { font-size: 28px; position: relative; z-index: 1; display: none; }
+.ad-thumb-icon.show { display: flex; }
+
+.ad-info { flex: 1; min-width: 0; }
+.ad-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; margin-bottom: 4px; line-height: 1.3; }
+.ad-location { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+.ad-price-row { display: flex; align-items: center; justify-content: space-between; }
+.ad-price { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: var(--anuncios); }
+.ad-avail { font-size: 10px; color: var(--recursos); font-weight: 600; background: rgba(0,201,167,0.1); padding: 3px 8px; border-radius: 8px; }
+
+/* DESKTOP HINT */
+.desktop-hint {
+  display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); color: rgba(255,255,255,0.5);
+  font-size: 12px; padding: 8px 16px; border-radius: 20px; z-index: 1000;
+  font-family: 'DM Sans', sans-serif; white-space: nowrap;
+}
+@media (min-width: 500px) { .desktop-hint { display: block; } }
+@media (max-width: 430px) {
+  .phone-wrap { padding: 0; }
+  .phone { width: 100vw; height: 100dvh; border-radius: 0; border: none; box-shadow: none; }
+  .notch { display: none; }
+  .status-bar { padding-top: 14px; }
+  .talent-search-header { padding-top: 16px; }
+  .recursos-header { padding-top: 14px; }
+  .venues-header { padding-top: 14px; }
+  .anuncios-header { padding-top: 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="desktop-hint">📱 Vista mobile demo · TalentHub Platform</div>
+
+<div class="phone-wrap">
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screens">
+
+      <!-- ===== TALENTO ===== -->
+      <div class="screen active" id="screen-talent">
+
+        <div class="talent-search-header">
+          <div class="top-row">
+            <h1>Talentos</h1>
+            <span>Filtros ⚙️</span>
+          </div>
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Buscar cantante, DJ, comediante...">
+            <span style="font-size:18px;cursor:pointer;">🎯</span>
+          </div>
+          <div class="pills-row">
+            <span class="cat-pill selected" style="border-color:rgba(255,51,102,0.35);color:var(--talent);background:rgba(255,51,102,0.12);">Todo</span>
+            <span class="cat-pill" style="border-color:rgba(255,51,102,0.2);color:var(--talent);">🎤 Cantantes</span>
+            <span class="cat-pill" style="border-color:rgba(255,51,102,0.2);color:var(--talent);">🎧 DJs</span>
+            <span class="cat-pill" style="border-color:rgba(255,51,102,0.2);color:var(--talent);">😂 Comediantes</span>
+            <span class="cat-pill" style="border-color:rgba(255,51,102,0.2);color:var(--talent);">📸 Modelos</span>
+            <span class="cat-pill" style="border-color:rgba(255,51,102,0.2);color:var(--talent);">🎭 Animadores</span>
+          </div>
+          <div class="geo-bar" style="padding:10px 0 0;">
+            <div class="geo-dot"></div>
+            Cerca de <strong>Santo Domingo</strong> · 20km ↓
+          </div>
+        </div>
+
+        <div class="talent-hero">
+          <div class="talent-cover">
+            <!-- Primary → Backup → fallback gradient -->
+            <img class="talent-cover-img"
+              data-src="https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&q=80"
+              data-backup="https://images.pexels.com/photos/1190298/pexels-photo-1190298.jpeg?w=800"
+              alt="concert cover">
+            <div class="live-badge">● EN VIVO HOY</div>
+          </div>
+          <div class="talent-avatar-wrap">
+            <div class="talent-avatar">
+              <img data-src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&q=80"
+                   data-backup="https://images.pexels.com/photos/733872/pexels-photo-733872.jpeg?w=200"
+                   alt="Valentina Ríos">
+              <span class="av-fallback">🎤</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="talent-info">
+          <div class="talent-name">Valentina Ríos <span class="verified">✓</span></div>
+          <div class="talent-type">🎵 Cantante · DJ · Animadora</div>
+          <div class="talent-location">📍 Santo Domingo, DR · <span style="color:var(--recursos)">● Disponible hoy</span></div>
+
+          <div class="talent-stats">
+            <div class="stat"><div class="stat-num">4.9</div><div class="stat-label">Rating</div></div>
+            <div class="stat"><div class="stat-num">312</div><div class="stat-label">Eventos</div></div>
+            <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Responde</div></div>
+            <div class="stat"><div class="stat-num">52k</div><div class="stat-label">Seguidores</div></div>
+          </div>
+
+          <div class="talent-bio">Cantante urbana y animadora de eventos con 8 años de experiencia. Especialista en bodas, corporativos y festivales. Repertorio en español, inglés y merengue.</div>
+
+          <div class="tag-row">
+            <span class="tag">Bachata</span><span class="tag">Pop Latino</span>
+            <span class="tag">Reggaeton</span><span class="tag">Jazz</span><span class="tag">MC</span>
+          </div>
+
+          <div class="section-title">Redes Sociales</div>
+          <div class="social-row">
+            <button class="social-btn social-ig">📸 IG</button>
+            <button class="social-btn social-yt">▶ YouTube</button>
+            <button class="social-btn social-tk">🎵 TikTok</button>
+          </div>
+
+          <div class="section-title">Reseñas</div>
+          <div class="reviews-scroll">
+            <div class="review-card">
+              <div class="review-stars">★★★★★</div>
+              <div class="review-text">"¡La mejor animadora! Hizo que nuestra boda fuera mágica."</div>
+              <div class="review-author">— María G. · hace 2 días</div>
+            </div>
+            <div class="review-card">
+              <div class="review-stars">★★★★★</div>
+              <div class="review-text">"Valentina transformó el evento. Todos quedaron encantados."</div>
+              <div class="review-author">— Empresa XYZ · hace 1 sem</div>
+            </div>
+            <div class="review-card">
+              <div class="review-stars">★★★★☆</div>
+              <div class="review-text">"Muy talentosa y puntual. La contrataría de nuevo."</div>
+              <div class="review-author">— Roberto M. · hace 3 sem</div>
+            </div>
+          </div>
+
+          <div style="margin-top:24px;">
+            <div class="section-title">Paquetes Disponibles</div>
+            <div class="package-card">
+              <div class="pkg-info"><h4>Set Musical 2hrs</h4><p>Voz + Equipo básico incluido</p></div>
+              <div class="pkg-price"><span class="amount">$350</span><span class="unit">por set</span></div>
+            </div>
+            <div class="package-card">
+              <div class="pkg-info"><h4>Evento Completo</h4><p>4hrs · MC + Shows + DJ</p></div>
+              <div class="pkg-price"><span class="amount">$900</span><span class="unit">todo incluido</span></div>
+            </div>
+            <div class="package-card">
+              <div class="pkg-info"><h4>Corporativo Premium</h4><p>6hrs + Video disponible</p></div>
+              <div class="pkg-price"><span class="amount">$1,500</span><span class="unit">custom</span></div>
+            </div>
+          </div>
+
+          <button class="book-btn">📅 Reservar Ahora · Disponible Hoy</button>
+          <div style="height:100px;"></div>
+        </div>
+      </div>
+
+      <!-- ===== RECURSOS ===== -->
+      <div class="screen" id="screen-recursos">
+        <div class="recursos-header">
+          <div class="geo-bar" style="padding:0 0 8px;">
+            <div class="geo-dot"></div>
+            Cerca de <strong>Santo Domingo</strong> · 15km ↓
+          </div>
+          <div class="screen-header-row" style="padding:0 0 14px;">
+            <div class="screen-title">Recursos</div>
+            <span class="see-all">Ver todo →</span>
+          </div>
+          <div class="search-bar">
+            <span>🔍</span>
+            <input type="text" placeholder="Buscar equipos, sonido, luces...">
+            <span>⚙️</span>
+          </div>
+          <div class="pills-row">
+            <span class="cat-pill selected">Todo</span>
+            <span class="cat-pill">🎵 Audio</span><span class="cat-pill">💡 Luces</span>
+            <span class="cat-pill">📷 Video</span><span class="cat-pill">🎪 Escenario</span>
+            <span class="cat-pill">🎤 Micros</span><span class="cat-pill">📡 Streaming</span>
+          </div>
+        </div>
+
+        <div class="recursos-grid">
+          <!-- JBL -->
+          <div class="recurso-card">
+            <div class="recurso-img-wrap audio">
+              <img data-src="https://images.unsplash.com/photo-1571266028243-d220c6a7de96?w=400&q=80"
+                   data-backup="https://images.pexels.com/photos/164938/pexels-photo-164938.jpeg?w=400" alt="audio">
+              <span class="recurso-icon">🔊</span>
+              <div class="recurso-badge">POPULAR</div>
+            </div>
+            <div class="recurso-body">
+              <div class="recurso-name">Sistema JBL Line Array 2KW</div>
+              <div class="recurso-specs">Incluye SUB + técnico</div>
+              <div class="recurso-price">$180 <span>/día</span></div>
+              <div class="recurso-rating">⭐ 4.9 (48)</div>
+            </div>
+          </div>
+          <!-- Luces -->
+          <div class="recurso-card">
+            <div class="recurso-img-wrap lights">
+              <img data-src="https://images.unsplash.com/photo-1516450137517-162bfbeb8dba?w=400&q=80"
+                   data-backup="https://images.pexels.com/photos/1763075/pexels-photo-1763075.jpeg?w=400" alt="luces">
+              <span class="recurso-icon">💡</span>
+            </div>
+            <div class="recurso-body">
+              <div class="recurso-name">Kit Iluminación 16 Moving Heads</div>
+              <div class="recurso-specs">DMX + controlador</div>
+              <div class="recurso-price">$220 <span>/día</span></div>
+              <div class="recurso-rating">⭐ 4.8 (31)</div>
+            </div>
+          </div>
+          <!-- Drone -->
+          <div class="recurso-card">
+            <div class="recurso-img-wrap video">
+              <img data-src="https://images.unsplash.com/photo-1498550744921-75f79806b8a7?w=400&q=80"
+                   data-backup="https://images.pexels.com/photos/3379934/pexels-photo-3379934.jpeg?w=400" alt="drone">
+              <span class="recurso-icon">📷</span>
+              <div class="recurso-badge" style="background:var(--venues)">NUEVO</div>
+            </div>
+            <div class="recurso-body">
+              <div class="recurso-name">Videógrafo + Drone 4K</div>
+              <div class="recurso-specs">Edición incluida</div>
+              <div class="recurso-price">$400 <span>/evento</span></div>
+              <div class="recurso-rating">⭐ 5.0 (12)</div>
+            </div>
+          </div>
+          <!-- Escenario -->
+          <div class="recurso-card">
+            <div class="recurso-img-wrap stage">
+              <img data-src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=400&q=80"
+                   data-backup="https://images.pexels.com/photos/1105666/pexels-photo-1105666.jpeg?w=400" alt="stage">
+              <span class="recurso-icon">🎪</span>
+            </div>
+            <div class="recurso-body">
+              <div class="recurso-name">Escenario Modular 6x4m</div>
+              <div class="recurso-specs">Montaje incluido</div>
+              <div class="recurso-price">$350 <span>/día</span></div>
+              <div class="recurso-rating">⭐ 4.7 (22)</div>
+            </div>
+          </div>
+          <!-- Micros -->
+          <div class="recurso-card">
+            <div class="recurso-img-wrap mic">
+              <img data-src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80"
+                   data-backup="https://images.pexels.com/photos/144429/pexels-photo-144429.jpeg?w=400" alt="microfono">
+              <span class="recurso-icon">🎤</span>
+            </div>
+            <div class="recurso-body">
+              <div class="recurso-name">Kit 4 Micros Inalámbricos</div>
+              <div class="recurso-specs">Shure ULX-D</div>
+              <div class="recurso-price">$90 <span>/día</span></div>
+              <div class="recurso-rating">⭐ 4.9 (67)</div>
+            </div>
+          </div>
+          <!-- Streaming -->
+          <div class="recurso-card">
+            <div class="recurso-img-wrap stream">
+              <img data-src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=400&q=80"
+                   data-backup="https://images.pexels.com/photos/3244513/pexels-photo-3244513.jpeg?w=400" alt="streaming">
+              <span class="recurso-icon">📡</span>
+            </div>
+            <div class="recurso-body">
+              <div class="recurso-name">Kit Streaming Pro 4K</div>
+              <div class="recurso-specs">OBS + Encoder + CDN</div>
+              <div class="recurso-price">$150 <span>/día</span></div>
+              <div class="recurso-rating">⭐ 4.8 (19)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== VENUES ===== -->
+      <div class="screen" id="screen-venues">
+        <div class="venues-header">
+          <div class="geo-bar" style="padding:0 0 8px;">
+            <div class="geo-dot" style="background:var(--venues);box-shadow:0 0 8px var(--venues)"></div>
+            Espacios en <strong>Santo Domingo</strong> ↓
+          </div>
+          <div class="screen-header-row" style="padding:0 0 8px;">
+            <div class="screen-title">Venues</div>
+            <span class="see-all">Mapa →</span>
+          </div>
+        </div>
+
+        <div class="map-preview">
+          <div class="map-grid"></div>
+          <div class="map-dot map-dot-1"></div><div class="map-dot map-dot-2"></div>
+          <div class="map-dot map-dot-3"></div><div class="map-dot map-dot-4"></div>
+          <div class="map-label">📍 Ver mapa completo</div>
+        </div>
+
+        <div class="filters-scroll">
+          <div class="filter-chip" style="border-color:rgba(123,94,167,0.4);color:var(--venues)">📅 Hoy</div>
+          <div class="filter-chip">👥 Capacidad</div><div class="filter-chip">💰 Precio</div>
+          <div class="filter-chip">🎭 Tipo</div><div class="filter-chip">⭐ Rating</div>
+        </div>
+
+        <div class="venues-list">
+          <!-- Salón -->
+          <div class="venue-card">
+            <div class="venue-img-wrap v1">
+              <img data-src="https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=700&q=80"
+                   data-backup="https://images.pexels.com/photos/169190/pexels-photo-169190.jpeg?w=700" alt="salon">
+              <div class="venue-emoji">🏛️</div>
+              <div class="venue-top-badge">⭐ 4.95 · Superhost</div>
+              <button class="venue-fav">🤍</button>
+              <div class="venue-price-overlay">$120<small style="font-size:11px;font-weight:400;">/hr</small></div>
+            </div>
+            <div class="venue-body">
+              <div class="venue-name">Salón Imperial Piantini</div>
+              <div class="venue-meta"><span>📍 2.1km</span><span>👥 150 personas</span><span>⭐ 4.95</span></div>
+              <div class="venue-features">
+                <span class="venue-feat">A/C Central</span><span class="venue-feat">Cocina</span>
+                <span class="venue-feat">Parking</span><span class="venue-feat">WiFi 1Gbps</span>
+              </div>
+            </div>
+          </div>
+          <!-- Estudio -->
+          <div class="venue-card">
+            <div class="venue-img-wrap v2">
+              <img data-src="https://images.unsplash.com/photo-1598300042247-d088f8ab3a91?w=700&q=80"
+                   data-backup="https://images.pexels.com/photos/2833037/pexels-photo-2833037.jpeg?w=700" alt="estudio">
+              <div class="venue-emoji">🎬</div>
+              <div class="venue-top-badge">🔥 Muy Solicitado</div>
+              <button class="venue-fav">❤️</button>
+              <div class="venue-price-overlay">$85<small style="font-size:11px;font-weight:400;">/hr</small></div>
+            </div>
+            <div class="venue-body">
+              <div class="venue-name">Estudio Creativo Blue Box</div>
+              <div class="venue-meta"><span>📍 0.8km</span><span>👥 40 personas</span><span>⭐ 4.8</span></div>
+              <div class="venue-features">
+                <span class="venue-feat">Fondo Infinito</span><span class="venue-feat">Iluminación Pro</span>
+                <span class="venue-feat">Chromakey</span>
+              </div>
+            </div>
+          </div>
+          <!-- Rooftop -->
+          <div class="venue-card">
+            <div class="venue-img-wrap v3">
+              <img data-src="https://images.unsplash.com/photo-1566737236500-c8ac43014a67?w=700&q=80"
+                   data-backup="https://images.pexels.com/photos/1190297/pexels-photo-1190297.jpeg?w=700" alt="rooftop">
+              <div class="venue-emoji">🎭</div>
+              <div class="venue-top-badge">✨ Premium</div>
+              <button class="venue-fav">🤍</button>
+              <div class="venue-price-overlay">$200<small style="font-size:11px;font-weight:400;">/hr</small></div>
+            </div>
+            <div class="venue-body">
+              <div class="venue-name">Teatro Rooftop Gazcue</div>
+              <div class="venue-meta"><span>📍 3.5km</span><span>👥 300 personas</span><span>⭐ 4.9</span></div>
+              <div class="venue-features">
+                <span class="venue-feat">Terraza 360°</span><span class="venue-feat">Bar</span>
+                <span class="venue-feat">Escenario</span><span class="venue-feat">Catering</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ANUNCIOS ===== -->
+      <div class="screen" id="screen-anuncios">
+        <div class="anuncios-header">
+          <div class="screen-header-row" style="padding:0 0 14px;">
+            <div class="screen-title">Anuncios</div>
+            <span class="see-all">Mis campañas →</span>
+          </div>
+        </div>
+
+        <div class="anuncios-hero">
+          <img class="anuncios-hero-img"
+               data-src="https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=800&q=80"
+               data-backup="https://images.pexels.com/photos/2510428/pexels-photo-2510428.jpeg?w=800" alt="ads">
+          <h2>Llega a miles hoy 🚀</h2>
+          <p>Vallas, digital, print, radio, podcast y más. Todo en un lugar.</p>
+          <button class="start-btn">Crear campaña →</button>
+        </div>
+
+        <div class="screen-header-row" style="margin:8px 0 10px;">
+          <div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;padding-left:24px;">Tipos de Anuncio</div>
+        </div>
+
+        <div class="ad-types">
+          <div class="ad-type-card ad-card-billboard">
+            <div class="ad-type-img-wrap billboard">
+              <img data-src="https://images.unsplash.com/photo-1570612861542-284f4c12e75f?w=300&q=80"
+                   data-backup="https://images.pexels.com/photos/1563256/pexels-photo-1563256.jpeg?w=300" alt="valla">
+              <span class="ad-type-icon-fallback">🗺️</span>
+            </div>
+            <div class="ad-type-name">Vallas Externas</div>
+            <div class="ad-type-count">24 disponibles</div>
+            <div class="ad-type-price">desde $80/día</div>
+          </div>
+          <div class="ad-type-card ad-card-digital">
+            <div class="ad-type-img-wrap digital">
+              <img data-src="https://images.unsplash.com/photo-1432888622747-4eb9a8efeb07?w=300&q=80"
+                   data-backup="https://images.pexels.com/photos/267350/pexels-photo-267350.jpeg?w=300" alt="digital">
+              <span class="ad-type-icon-fallback">📱</span>
+            </div>
+            <div class="ad-type-name">Digital & Social</div>
+            <div class="ad-type-count">YouTube, Podcast</div>
+            <div class="ad-type-price">desde $25/día</div>
+          </div>
+          <div class="ad-type-card ad-card-print">
+            <div class="ad-type-img-wrap print">
+              <img data-src="https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=300&q=80"
+                   data-backup="https://images.pexels.com/photos/518543/pexels-photo-518543.jpeg?w=300" alt="prensa">
+              <span class="ad-type-icon-fallback">📰</span>
+            </div>
+            <div class="ad-type-name">Prensa & Revista</div>
+            <div class="ad-type-count">12 periódicos</div>
+            <div class="ad-type-price">desde $150/pub</div>
+          </div>
+          <div class="ad-type-card ad-card-audio">
+            <div class="ad-type-img-wrap radio">
+              <img data-src="https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=300&q=80"
+                   data-backup="https://images.pexels.com/photos/1626481/pexels-photo-1626481.jpeg?w=300" alt="radio">
+              <span class="ad-type-icon-fallback">🎙️</span>
+            </div>
+            <div class="ad-type-name">Radio & Podcast</div>
+            <div class="ad-type-count">8 emisoras</div>
+            <div class="ad-type-price">desde $40/spot</div>
+          </div>
+        </div>
+
+        <div class="featured-ads">
+          <div class="featured-header">
+            <h3>Espacios Destacados</h3>
+            <span class="see-all">Ver todo →</span>
+          </div>
+
+          <div class="ad-card">
+            <div class="ad-thumb t1">
+              <img data-src="https://images.unsplash.com/photo-1557683316-973673baf926?w=200&q=80"
+                   data-backup="https://images.pexels.com/photos/1187317/pexels-photo-1187317.jpeg?w=200" alt="valla led">
+              <span class="ad-thumb-icon">🗺️</span>
+            </div>
+            <div class="ad-info">
+              <div class="ad-name">Valla LED Autopista Duarte Km4</div>
+              <div class="ad-location">📍 SD · 180k vehículos/día</div>
+              <div class="ad-price-row">
+                <div class="ad-price">$120<span style="font-size:11px;font-weight:400;color:var(--muted)">/día</span></div>
+                <span class="ad-avail">● Disponible</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad-card">
+            <div class="ad-thumb t2">
+              <img data-src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=200&q=80"
+                   data-backup="https://images.pexels.com/photos/270408/pexels-photo-270408.jpeg?w=200" alt="digital">
+              <span class="ad-thumb-icon">📺</span>
+            </div>
+            <div class="ad-info">
+              <div class="ad-name">Pantalla Digital Acento.com.do</div>
+              <div class="ad-location">💻 Digital · 2.1M visitas/mes</div>
+              <div class="ad-price-row">
+                <div class="ad-price" style="color:var(--venues)">$300<span style="font-size:11px;font-weight:400;color:var(--muted)">/sem</span></div>
+                <span class="ad-avail">● Disponible</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ad-card">
+            <div class="ad-thumb t3">
+              <img data-src="https://images.unsplash.com/photo-1593697820826-6b3b8b0b8e7a?w=200&q=80"
+                   data-backup="https://images.pexels.com/photos/1626481/pexels-photo-1626481.jpeg?w=200" alt="radio">
+              <span class="ad-thumb-icon">🎙️</span>
+            </div>
+            <div class="ad-info">
+              <div class="ad-name">Spot Z101 FM – Prime Time</div>
+              <div class="ad-location">📻 SD · 350k oyentes</div>
+              <div class="ad-price-row">
+                <div class="ad-price" style="color:var(--talent)">$85<span style="font-size:11px;font-weight:400;color:var(--muted)">/spot</span></div>
+                <span class="ad-avail">● 3 slots libres</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /screens -->
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-section="talent" onclick="switchTab('talent')">
+        <div class="nav-icon">🎤</div><div class="nav-label">Talentos</div>
+      </button>
+      <button class="nav-item" data-section="recursos" onclick="switchTab('recursos')">
+        <div class="nav-icon">🔊</div><div class="nav-label">Recursos</div>
+      </button>
+      <button class="nav-item" data-section="venues" onclick="switchTab('venues')">
+        <div class="nav-icon">🏛️</div><div class="nav-label">Venues</div>
+      </button>
+      <button class="nav-item" data-section="anuncios" onclick="switchTab('anuncios')">
+        <div class="nav-icon">📢</div><div class="nav-label">Anuncios</div>
+      </button>
+    </nav>
+  </div>
+</div>
+
+<script>
+/* ─── TAB NAVIGATION ─── */
+function switchTab(section) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + section).classList.add('active');
+  document.querySelector('[data-section="' + section + '"]').classList.add('active');
+  document.getElementById('screen-' + section).scrollTop = 0;
+}
+
+/* ─── SMART IMAGE LOADER ─── */
+// Each img has data-src (primary), data-backup (fallback URL)
+// Sibling .recurso-icon / .ad-thumb-icon / .av-fallback shown ONLY if both fail
+
+function loadSmartImage(img) {
+  const primary = img.dataset.src;
+  const backup  = img.dataset.backup;
+  if (!primary) return;
+
+  // Find the sibling fallback icon (emoji)
+  const parent = img.parentElement;
+  const iconEl = parent.querySelector('.recurso-icon, .ad-thumb-icon, .ad-type-icon-fallback, .av-fallback');
+
+  function onSuccess(url) {
+    img.src = url;
+    img.classList.add('loaded');
+    // Make sure icon stays hidden
+    if (iconEl) iconEl.classList.remove('show');
+  }
+
+  function onFullFail() {
+    // Both URLs failed — show emoji fallback
+    img.style.display = 'none';
+    if (iconEl) iconEl.classList.add('show');
+  }
+
+  function tryLoad(url, onFail) {
+    const tmp = new Image();
+    tmp.onload  = () => onSuccess(url);
+    tmp.onerror = onFail;
+    tmp.src = url;
+  }
+
+  tryLoad(primary, () => {
+    if (backup) tryLoad(backup, onFullFail);
+    else onFullFail();
+  });
+}
+
+// Load all images on page
+document.querySelectorAll('img[data-src]').forEach(loadSmartImage);
+
+/* ─── PILL SELECTION ─── */
+document.querySelectorAll('.cat-pill').forEach(pill => {
+  pill.addEventListener('click', function() {
+    const row = this.closest('.pills-row');
+    if (row) row.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+
+/* ─── SOCIAL BUTTONS ─── */
+document.querySelectorAll('.social-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    btn.style.transform = 'scale(0.92)';
+    setTimeout(() => btn.style.transform = '', 150);
+  });
+});
+
+/* ─── VENUE FAVORITES ─── */
+document.querySelectorAll('.venue-fav').forEach(btn => {
+  btn.addEventListener('click', e => {
+    e.stopPropagation();
+    btn.textContent = btn.textContent.trim() === '🤍' ? '❤️' : '🤍';
+  });
+});
+</script>
+</body>
+</html>
