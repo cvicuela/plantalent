@@ -1,0 +1,223 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --talent: #FF3366;
+  --recursos: #00A884;
+  --venues: #7B5EA7;
+  --anuncios: #FF8C00;
+  --dark: #FFFFFF;
+  --dark2: #F5F5F5;
+  --dark3: #F0F0F0;
+  --text: #111111;
+  --muted: #777777;
+  --radius: 20px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  height: 100%;
+  background: #ffffff;
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hide scrollbar */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Bottom nav safe area */
+.pb-safe { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+
+/* Animations */
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(0.97); }
+}
+
+@keyframes bounce-map {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.geo-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--recursos);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--recursos);
+  animation: pulse 2s infinite;
+  flex-shrink: 0;
+}
+
+.geo-dot-venues {
+  background: var(--venues);
+  box-shadow: 0 0 8px var(--venues);
+}
+
+.map-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid white;
+  animation: bounce-map 2s ease-in-out infinite;
+}
+
+/* Card press effect */
+.card-press {
+  transition: transform 0.2s;
+}
+.card-press:active {
+  transform: scale(0.97);
+}
+
+/* Search bar */
+.search-bar {
+  display: flex;
+  align-items: center;
+  background: #F5F5F5;
+  border: 1px solid #E0E0E0;
+  border-radius: 14px;
+  padding: 12px 16px;
+  gap: 10px;
+}
+
+.search-bar input {
+  flex: 1;
+  background: none;
+  border: none;
+  outline: none;
+  color: #111;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+}
+
+.search-bar input::placeholder { color: #aaa; }
+
+/* Pills */
+.cat-pill {
+  white-space: nowrap;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid rgba(0,201,167,0.3);
+  color: var(--recursos);
+  background: rgba(0,201,167,0.08);
+  transition: all 0.2s;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.cat-pill-talent {
+  border-color: rgba(255,51,102,0.3);
+  color: var(--talent);
+  background: rgba(255,51,102,0.08);
+}
+.cat-pill-talent.selected {
+  background: var(--talent);
+  color: white;
+  border-color: var(--talent);
+}
+
+.cat-pill-recursos {
+  border-color: rgba(0,168,132,0.3);
+  color: var(--recursos);
+  background: rgba(0,168,132,0.08);
+}
+.cat-pill-recursos.selected {
+  background: var(--recursos);
+  color: #000;
+  border-color: var(--recursos);
+}
+
+.cat-pill-venues {
+  border-color: rgba(123,94,167,0.3);
+  color: var(--venues);
+  background: rgba(123,94,167,0.08);
+}
+.cat-pill-venues.selected {
+  background: var(--venues);
+  color: white;
+  border-color: var(--venues);
+}
+
+.cat-pill-anuncios {
+  border-color: rgba(255,140,0,0.3);
+  color: var(--anuncios);
+  background: rgba(255,140,0,0.08);
+}
+.cat-pill-anuncios.selected {
+  background: var(--anuncios);
+  color: white;
+  border-color: var(--anuncios);
+}
+
+/* Book button */
+.book-btn {
+  width: 100%;
+  padding: 18px;
+  background: var(--talent);
+  color: white;
+  border: none;
+  border-radius: 16px;
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 20px;
+  transition: opacity 0.2s;
+}
+.book-btn:active { opacity: 0.85; }
+
+/* Venue features */
+.venue-feat {
+  background: rgba(123,94,167,0.1);
+  border: 1px solid rgba(123,94,167,0.2);
+  color: var(--venues);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Tag */
+.tag {
+  background: rgba(255,51,102,0.12);
+  border: 1px solid rgba(255,51,102,0.25);
+  color: var(--talent);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* Loading spinner */
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid #eee;
+  border-top-color: var(--talent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
